@@ -3,7 +3,7 @@ using System.Text;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
-namespace WeText;
+namespace WeText.deamon;
 
 public class Daemon
 {

@@ -13,3 +13,8 @@ Icon
 Network Trash Folder
 Temporary Items
 .apdisk
+
+data/
+*.db
+*.db-wal
+*.db-shm

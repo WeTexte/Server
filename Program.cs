@@ -1,4 +1,8 @@
-﻿namespace WeText;
+﻿using WeText.tui;
+using WeText.deamon;
+using WeText.utils;
+
+namespace WeText;
 
 public class WeText
 {
