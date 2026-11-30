@@ -2,8 +2,9 @@ using System.Net.Sockets;
 using System.Text;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using WeText.utils;
 
-namespace WeText.deamon;
+namespace WeText.Daemon;
 
 public class Daemon
 {
@@ -28,7 +29,7 @@ public class Daemon
         listener.Bind(endpoint);
         listener.Listen(backlog: 5);
 
-        Console.WriteLine($"[Daemon] connexion");
+        Logger.Info($"[Daemon] connexion");
 
         while (true)
         {
@@ -48,7 +49,7 @@ public class Daemon
             var messageFromTui = await reader.ReadLineAsync();
             if (string.IsNullOrWhiteSpace(messageFromTui)) continue;
 
-            Console.WriteLine($"[Daemon] : {messageFromTui}");
+            Logger.Info($"[Daemon] : {messageFromTui}");
         }
     }
 }

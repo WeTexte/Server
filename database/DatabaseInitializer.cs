@@ -99,17 +99,9 @@ public static class DatabaseInitializer
         using var transaction = connection.BeginTransaction();
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
-
-        string adminTagId = Guid.CreateVersion7().ToString();
-        string memberTagId = Guid.CreateVersion7().ToString();
-        string generalChannelId = Guid.CreateVersion7().ToString();
-
-        cmd.CommandText = "INSERT INTO channel (id, name) VALUES (@generalId, 'général');";
-
-        cmd.Parameters.AddWithValue("@adminTagId", adminTagId);
-        cmd.Parameters.AddWithValue("@memberTagId", memberTagId);
-        cmd.Parameters.AddWithValue("@generalId", generalChannelId);
-
+        
+        cmd.CommandText = "INSERT INTO channel (id, name) VALUES ('général');";
+        
         cmd.ExecuteNonQuery();
         transaction.Commit();
     }
