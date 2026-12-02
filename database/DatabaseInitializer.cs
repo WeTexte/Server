@@ -81,8 +81,8 @@ public static class DatabaseInitializer
                               CREATE TABLE IF NOT EXISTS message (
                                   id INTEGER PRIMARY KEY AUTOINCREMENT,
                                   channel_id INTEGER NOT NULL REFERENCES channel(id) ON DELETE CASCADE,
-                                  user_uuid TEXT NOT NULL REFERENCES user(user_uuid),
                                   content TEXT NOT NULL,
+                                  user_uuid TEXT NOT NULL REFERENCES user(user_uuid),
                                   creation_date TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
                                   channel_message_id INTEGER NOT NULL,
                                   UNIQUE(channel_id, channel_message_id)
