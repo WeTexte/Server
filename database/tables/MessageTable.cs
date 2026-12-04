@@ -35,10 +35,10 @@ public class MessageTable
     /// <summary>
     /// CREATE a new message.
     /// </summary>
-    /// <param name="channelId"></param>
-    /// <param name="userUuid"></param>
-    /// <param name="content"></param>
-    /// <returns></returns>
+    /// <param name="channelId">The channel ID of the message.</param>
+    /// <param name="userUuid">the user UUID of the message.</param>
+    /// <param name="content">The content of the message.</param>
+    /// <returns>A <see cref="MessageDto"/> object</returns>
     /// <exception cref="InvalidOperationException"></exception>
     public MessageDto Create(int channelId, string userUuid, string content)
     {

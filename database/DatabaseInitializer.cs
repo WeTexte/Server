@@ -53,7 +53,11 @@ public static class DatabaseInitializer
         using var cmd = connection.CreateCommand();
         cmd.CommandText = """
                               CREATE TABLE IF NOT EXISTS user (
-                                  user_uuid TEXT PRIMARY KEY
+                                  user_uuid TEXT PRIMARY KEY,
+                                  userName TEXT NOT NULL,
+                                  pseudo TEXT,
+                                  profilePicturePath TEXT,
+                                  isBanned BOOLEAN DEFAULT false
                               );
 
                               CREATE TABLE IF NOT EXISTS tag (
