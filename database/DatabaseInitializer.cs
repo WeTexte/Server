@@ -104,7 +104,7 @@ public static class DatabaseInitializer
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
         
-        cmd.CommandText = "INSERT INTO channel (id, name) VALUES ('général');";
+        cmd.CommandText = "INSERT INTO channel (name) VALUES ('General');";
         
         cmd.ExecuteNonQuery();
         transaction.Commit();
