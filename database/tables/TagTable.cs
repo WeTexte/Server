@@ -102,7 +102,7 @@ public class TagTable
     /// <param name="id">The ID of the tag.</param>
     /// <param name="name">The new Name of the tag.</param>
     /// <returns>A <see cref="TagDto"/> object</returns>
-    public TagDto UpdateById(int id, string name)
+    public bool UpdateById(int id, string name)
     {
         using var conn = new SqliteConnection(_connectionString);
         conn.Open();
@@ -111,15 +111,14 @@ public class TagTable
         cmd.CommandText = """
                               UPDATE tag
                               SET name = @name
-                              WHERE id = @id
-                              RETURNING id, name;
+                              WHERE id = @id;
                           """;
         cmd.Parameters.AddWithValue("@name", name);
         cmd.Parameters.AddWithValue("@id", id);
 
         using var reader = cmd.ExecuteReader();
 
-        return MapToDto(reader);
+        return cmd.ExecuteNonQuery() > 0;
     }
 
     /// <summary>
@@ -127,7 +126,7 @@ public class TagTable
     /// </summary>
     /// <param name="id">The ID of the tag.</param>
     /// <returns>A <see cref="TagDto"/> object</returns>
-    public TagDto DeleteById(int id)
+    public bool DeleteById(int id)
     {
         using var conn = new SqliteConnection(_connectionString);
         conn.Open();
@@ -141,7 +140,7 @@ public class TagTable
 
         using var reader = cmd.ExecuteReader();
 
-        return MapToDto(reader);
+        return cmd.ExecuteNonQuery() > 0;
     }
     
     private TagDto MapToDto(SqliteDataReader reader)

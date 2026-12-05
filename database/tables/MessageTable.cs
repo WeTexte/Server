@@ -16,7 +16,7 @@ public record MessageDto(
     int ChannelId, 
     string Content, 
     string UserUuid, 
-    string CreationDate, 
+    DateTime CreationDate, 
     int ChannelMessageId
 );
 
@@ -215,7 +215,7 @@ public class MessageTable
             ChannelId: reader.GetInt32(1),
             Content: reader.GetString(2),
             UserUuid: reader.GetString(3),
-            CreationDate: reader.GetString(4),
+            CreationDate: reader.GetDateTime(4),
             ChannelMessageId: reader.GetInt32(5)
         );
     }

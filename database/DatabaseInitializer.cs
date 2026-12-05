@@ -53,34 +53,34 @@ public static class DatabaseInitializer
         using var cmd = connection.CreateCommand();
         cmd.CommandText = """
                               CREATE TABLE IF NOT EXISTS user (
-                                  user_uuid TEXT PRIMARY KEY,
+                                  user_uuid TEXT PRIMARY KEY NOT NULL,
                                   userName TEXT NOT NULL,
                                   pseudo TEXT,
                                   profilePicturePath TEXT,
-                                  isBanned BOOLEAN DEFAULT false
-                              );
+                                  isBanned INT DEFAULT 0
+                              ) WITHOUT ROWID, STRICT;
 
                               CREATE TABLE IF NOT EXISTS tag (
                                   id INTEGER PRIMARY KEY AUTOINCREMENT,
                                   name TEXT NOT NULL UNIQUE
-                              );
+                              ) STRICT;
 
                               CREATE TABLE IF NOT EXISTS channel (
                                   id INTEGER PRIMARY KEY AUTOINCREMENT,
                                   name TEXT NOT NULL
-                              );
+                              ) STRICT;
 
                               CREATE TABLE IF NOT EXISTS user_tag (
                                   user_uuid TEXT NOT NULL REFERENCES user(user_uuid) ON DELETE CASCADE,
                                   tag_id INTEGER NOT NULL REFERENCES tag(id) ON DELETE CASCADE,
                                   PRIMARY KEY (user_uuid, tag_id)
-                              );
+                              ) WITHOUT ROWID, STRICT;
 
                               CREATE TABLE IF NOT EXISTS channel_tag (
                                   channel_id INTEGER NOT NULL REFERENCES channel(id) ON DELETE CASCADE,
                                   tag_id INTEGER NOT NULL REFERENCES tag(id) ON DELETE CASCADE,
                                   PRIMARY KEY (channel_id, tag_id)
-                              );
+                              ) WITHOUT ROWID, STRICT;
 
                               CREATE TABLE IF NOT EXISTS message (
                                   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -90,7 +90,7 @@ public static class DatabaseInitializer
                                   creation_date TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
                                   channel_message_id INTEGER NOT NULL,
                                   UNIQUE(channel_id, channel_message_id)
-                              );
+                              ) STRICT;
 
                               CREATE INDEX IF NOT EXISTS idx_message_channel_id 
                                   ON message(channel_id, channel_message_id DESC);
