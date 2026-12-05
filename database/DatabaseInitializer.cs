@@ -5,6 +5,7 @@ namespace WeText.database;
 
 public static class DatabaseInitializer
 {
+    private static readonly ContextLogger Log = Logger.For("database");
     public static string GetDatabasePath()
     {
         string dataDir = Environment.GetEnvironmentVariable("WETEXT_DATA_DIR") ?? "./data";
@@ -25,13 +26,13 @@ public static class DatabaseInitializer
 
         if (isFirstRun)
         {
-            Logger.Info($"[Database] First starting. Initializing {dbPath}...");
+            Log.Info($"First starting. Initializing {dbPath}...");
             SeedDefaultData(connexion);
-            Logger.Info("[Database] Default data created.");
+            Log.Info("Default data created.");
         }
         else
         {
-            Logger.Info($"[Database] database loaded ({dbPath}).");
+            Log.Info($"Database loaded ({dbPath}).");
         }
 
         return connexion;

@@ -8,6 +8,8 @@ namespace WeText.Daemon;
 
 public class Daemon
 {
+    private static readonly ContextLogger Log = Logger.For<Daemon>();
+    
     private readonly string _socketPath;
 
     public Daemon(string socketPath)
@@ -29,7 +31,7 @@ public class Daemon
         listener.Bind(endpoint);
         listener.Listen(backlog: 5);
 
-        Logger.Info($"[Daemon] connexion");
+        Log.Info($"connexion");
 
         while (true)
         {
@@ -49,7 +51,7 @@ public class Daemon
             var messageFromTui = await reader.ReadLineAsync();
             if (string.IsNullOrWhiteSpace(messageFromTui)) continue;
 
-            Logger.Info($"[Daemon] : {messageFromTui}");
+            Logger.Info(messageFromTui);
         }
     }
 }

@@ -3,14 +3,16 @@ using WeText.tui;
 using WeText.Daemon;
 using WeText.utils;
 using WeText.database;
+using WeText.database.tables;
 
 namespace WeText;
 
 public class WeText
 {
+    private static readonly ContextLogger Log = Logger.For("main");
     public static async Task Main(string[] args)
     {
-        Logger.Info("[main] starting...");
+        Log.Info("Starting...");
 
         SqliteConnection db = DatabaseInitializer.Initialize();
         
@@ -23,6 +25,8 @@ public class WeText
             var daemon = new Daemon.Daemon("/tmp/wetext.sock");
             await daemon.Start();
         }
+        
+        
     }
     // TODO:
     // - eee
