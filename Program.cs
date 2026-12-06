@@ -2,9 +2,7 @@
 using WeText.tui;
 using WeText.Daemon;
 using WeText.utils;
-using WeText.database;
-using WeText.database.tables;
-
+using WeText.Database;
 namespace WeText;
 
 public class WeText
@@ -14,7 +12,8 @@ public class WeText
     {
         Log.Info("Starting...");
 
-        SqliteConnection db = DatabaseInitializer.Initialize();
+        string dbPath = DatabaseInitializer.Initialize();
+        var db = new WeTextDb(dbPath);
         
         if (args.Length > 0 && args[0].ToLower() == "tui")
         {
@@ -28,6 +27,7 @@ public class WeText
         
         
     }
+    
     // TODO:
     // - eee
     // - ...
