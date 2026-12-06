@@ -15,6 +15,18 @@ public class WeText
         string dbPath = DatabaseInitializer.Initialize();
         var db = new WeTextDb(dbPath);
         
+        if (Environment.GetEnvironmentVariable("WETEXT_ENV")?.Equals("dev", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            if (db.Users.GetAll().Count > 0)
+            {
+                Log.Info("Test dataset already exists, skipping seed.");
+            }
+            else
+            {
+                TestDataSeeder.Seed(db);
+            }
+        }
+        
         if (args.Length > 0 && args[0].ToLower() == "tui")
         {
             TuiClient.Init();
