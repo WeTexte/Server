@@ -11,6 +11,8 @@ public static class Logger
     private static readonly object _lock = new();
 
     public static bool ConsoleOutputEnabled { get; set; } = true;
+    
+    public static event Action<string>? OnLog;
 
     public static ContextLogger For(string context) => new(context.ToLowerInvariant());
 
@@ -44,6 +46,7 @@ public static class Logger
             }
 
             File.AppendAllText(_filePath, logEntry + Environment.NewLine);
+            OnLog?.Invoke(logEntry);
         }
     }
 

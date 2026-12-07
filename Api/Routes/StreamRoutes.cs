@@ -1,6 +1,9 @@
+using WeText.Api.Security;
+using WeText.Database;
+
 namespace WeText.Api.Routes;
 
-public class StreamRoutes
+public static class StreamRoutes
 {
     
 }

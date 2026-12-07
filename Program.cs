@@ -1,6 +1,6 @@
 ﻿using Microsoft.Data.Sqlite;
+using WeText.Api;
 using WeText.tui;
-using WeText.Daemon;
 using WeText.utils;
 using WeText.Database;
 namespace WeText;
@@ -11,31 +11,38 @@ public class WeText
     public static async Task Main(string[] args)
     {
         Log.Info("Starting...");
+        
+        string mode = args.FirstOrDefault()?.ToLowerInvariant() ?? "help";
+        
+        switch (mode)
+        {
+            case "tui":
+                // TUI mode:
+                break;
+            
+            case "serve":
+                // Server mode: runs in background
+                Log.Info("Starting WeText server...");
+                string dbPath = DatabaseInitializer.Initialize();
+                var db = new WeTextDb(dbPath);
 
-        string dbPath = DatabaseInitializer.Initialize();
-        var db = new WeTextDb(dbPath);
-        
-        if (Environment.GetEnvironmentVariable("WETEXT_ENV")?.Equals("dev", StringComparison.OrdinalIgnoreCase) == true)
-        {
-            if (db.Users.GetAll().Count > 0)
-            {
-                Log.Info("Test dataset already exists, skipping seed.");
-            }
-            else
-            {
-                TestDataSeeder.Seed(db);
-            }
+                if (Environment.GetEnvironmentVariable("WETEXT_ENV")?.Equals("dev", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    if (db.Users.GetAll().Count == 0)
+                    {
+                        TestDataSeeder.Seed(db);
+                    }
+                }
+
+                var server = new HttpServer(db);
+                await server.RunAsync();
+                break;
+            
+            case "help":
+            default:
+                break;
         }
         
-        if (args.Length > 0 && args[0].ToLower() == "tui")
-        {
-            TuiClient.Init();
-        }
-        else
-        {
-            var daemon = new Daemon.Daemon("/tmp/wetext.sock");
-            await daemon.Start();
-        }
         
         
     }

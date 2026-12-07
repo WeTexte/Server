@@ -1,6 +1,10 @@
+using System.Text.Json.Serialization;
+using WeText.Api.Security;
+using WeText.Database;
+
 namespace WeText.Api.Routes;
 
-public class MessageRoutes
+public static class MessageRoutes
 {
     
 }
