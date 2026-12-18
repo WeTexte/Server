@@ -53,7 +53,7 @@ public static class NodeRoutes
                     creation_date = m.CreationDate.ToUniversalTime().ToString("O")
                 });
             
-            Log.Info($"[load] User '{user.Uuid}' ({(isNewMember ? "new" : "returning")}) loaded node '{serverName}'.");
+            Log.Info($"[load] User '{user.UserName}' -> '{user.Uuid}' ({(isNewMember ? "new" : "returning")}) loaded node '{serverName}'.");
             return Results.Ok(new
             {
                 server = new
