@@ -56,6 +56,8 @@ public class WeText
                 await server.RunAsync();
                 break;
 
+            case "version":
+                break;
             case "help":
             default:
                 break;

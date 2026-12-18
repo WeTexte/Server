@@ -1,17 +1,15 @@
 ﻿services:
   wetext:
-    image: wetext:latest
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
     container_name: wetext-server
     restart: unless-stopped
+    command: ["serve"]
     ports:
-      - "8081:8081"
+      - "7874:7874"
     environment:
-      - WETEXT_DATA_DIR=/app/data
+      WETEXT_DATA_DIR: /data
+      WETEXT_PORT: 7874
+      WETEXT_SERVER_NAME: "Serveur WeText"
+      WETEXT_ENV: dev
     volumes:
-      - wetext_data:/app/data
-
-volumes:
-  wetext_data:
+      - ./data:/data

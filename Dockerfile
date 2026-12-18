@@ -1,21 +1,27 @@
-﻿FROM mcr.microsoft.com/dotnet/runtime:10.0 AS base
-WORKDIR /app
-RUN mkdir -p /app/data && chown -R $APP_UID:$APP_UID /app/data
-USER $APP_UID
-
+﻿# Stage 1: Build
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-ARG BUILD_CONFIGURATION=Release
 WORKDIR /src
-COPY ["WeText.csproj", "./"]
-RUN dotnet restore "WeText.csproj"
-COPY . .
-RUN dotnet build "./WeText.csproj" -c $BUILD_CONFIGURATION -o /app/build
 
-FROM build AS publish
-ARG BUILD_CONFIGURATION=Release
-RUN dotnet publish "./WeText.csproj" -c $BUILD_CONFIGURATION -o /app/publish /p:UseAppHost=false
+# Copie du csproj et restauration des dépendances (cache Docker)
+COPY *.csproj ./
+RUN dotnet restore
 
-FROM base AS final
+# Copie du reste du code et publication
+COPY . ./
+RUN dotnet publish -c Release -o /app/publish --no-restore
+
+# Stage 2: Runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
-COPY --from=publish /app/publish .
+
+COPY --from=build /app/publish ./
+
+# Dossier de données persistantes (wetext.db, public_key.pem)
+ENV WETEXT_DATA_DIR=/data
+ENV WETEXT_PORT=7874
+VOLUME ["/data"]
+
+EXPOSE 7874
+
 ENTRYPOINT ["dotnet", "WeText.dll"]
+CMD ["serve"]
