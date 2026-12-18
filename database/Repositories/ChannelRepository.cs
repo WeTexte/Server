@@ -295,7 +295,7 @@ public sealed class ChannelRepository(SqliteConnectionFactory factory)
     {
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            SELECT t.id, t.name
+            SELECT t.id, t.name, t.canEditMessage, t.canEditChannel, t.canEditServer
             FROM channel_tag ct
             INNER JOIN tag t ON t.id = ct.tag_id
             WHERE ct.channel_id = @channelId;

@@ -42,6 +42,7 @@ public sealed class HttpServer(
                 var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
                 (int status, string message) = exception switch
                 {
+                    ArgumentOutOfRangeException => (500, "Internal server error."),
                     UnauthorizedAccessException e => (403, e.Message),
                     KeyNotFoundException e => (404, e.Message),
                     ArgumentException e => (400, e.Message),
