@@ -1,11 +1,14 @@
 using System.Text.Json.Serialization;
 using WeText.Api.Security;
 using WeText.Database;
+using WeText.utils;
 
 namespace WeText.Api.Routes;
 
 public static class MessageRoutes
 {
+    private static readonly ContextLogger Log = Logger.For("messages");
+    
     public sealed record SendMessageRequest(
         [property: JsonPropertyName("content")] string Content
     );
@@ -17,6 +20,7 @@ public static class MessageRoutes
 
     public static RouteGroupBuilder MapMessageRoutes(this RouteGroupBuilder apiGroup, WeTextDb db)
     {
+        
         var group = apiGroup.MapGroup("/messages/{channel_id:int}");
 
         // GET /api/v1/messages/{channel_id}/history?count=50&start=0
@@ -44,7 +48,7 @@ public static class MessageRoutes
                     content = m.Content,
                     creation_date = m.CreationDate.ToUniversalTime().ToString("O")
                 });
-
+            Log.Info($"[history] User '{user.Uuid}' fetched {count} msg(s) from channel {channel.Id} (count={limit}, start={startCursor?.ToString() ?? "latest"}).");
             return Results.Ok(new { channel_id = channel.Id, messages });
         });
 
@@ -63,6 +67,7 @@ public static class MessageRoutes
 
             var msg = db.Messages.Create(channel.Id, user.Uuid, req.Content);
 
+            Log.Info($"[send] User '{user.Uuid}' sent msg #{msg.Id} in channel {channel.Id}.");
             var payload = new
             {
                 id = msg.Id,
@@ -86,6 +91,7 @@ public static class MessageRoutes
             msg.EditContent(req.Content, claims.Uuid);
             db.Messages.Save(msg);
 
+            Log.Info($"[update] User '{claims.Uuid}' edited msg #{msg.Id} in channel {channel_id}.");
             var payload = new
             {
                 id = msg.Id,
@@ -108,6 +114,7 @@ public static class MessageRoutes
 
             db.Messages.DeleteById(msg.ChannelId, msg.Id);
 
+            Log.Info($"[delete] User '{claims.Uuid}' deleted msg #{msg.Id} in channel {channel_id}.");
             var payload = new
             {
                 deleted = true,

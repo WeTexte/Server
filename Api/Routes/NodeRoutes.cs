@@ -1,10 +1,12 @@
 using WeText.Api.Security;
 using WeText.Database;
+using WeText.utils;
 
 namespace WeText.Api.Routes;
 
 public static class NodeRoutes
 {
+    private static readonly ContextLogger Log = Logger.For("node");
     public static RouteGroupBuilder MapNodeRoutes(
         this RouteGroupBuilder apiGroup,
         WeTextDb db,
@@ -50,7 +52,8 @@ public static class NodeRoutes
                     content = m.Content,
                     creation_date = m.CreationDate.ToUniversalTime().ToString("O")
                 });
-
+            
+            Log.Info($"[load] User '{user.Uuid}' ({(isNewMember ? "new" : "returning")}) loaded node '{serverName}'.");
             return Results.Ok(new
             {
                 server = new
