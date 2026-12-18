@@ -59,6 +59,7 @@ public sealed class HttpServer(
         // app.MapGet("/", () => "Hello World!");
         var apiGroup = app.MapGroup("/api/v1").AddEndpointFilter(CreateJwtFilter());
         apiGroup.MapMessageRoutes(db);
+        apiGroup.MapNodeRoutes(db, serverName);
         
         await app.RunAsync(ct);
     }
