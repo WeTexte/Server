@@ -312,7 +312,7 @@ public sealed class UserRepository(SqliteConnectionFactory factory)
     {
         using var cmd = conn.CreateCommand();
         cmd.CommandText = """
-            SELECT t.id, t.name
+            SELECT t.id, t.name, t.canEditMessage, t.canEditChannel, t.canEditServer
             FROM user_tag ut
             INNER JOIN tag t ON t.id = ut.tag_id
             WHERE ut.user_uuid = @userUuid;

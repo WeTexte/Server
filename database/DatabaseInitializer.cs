@@ -82,7 +82,10 @@ public static class DatabaseInitializer
 
             CREATE TABLE IF NOT EXISTS tag (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL UNIQUE
+                name TEXT NOT NULL UNIQUE,
+                canEditMessage INTEGER NOT NULL DEFAULT 0,
+                canEditChannel INTEGER NOT NULL DEFAULT 0,
+                canEditServer INTEGER NOT NULL DEFAULT 0
             ) STRICT;
 
             CREATE TABLE IF NOT EXISTS channel (
@@ -101,19 +104,6 @@ public static class DatabaseInitializer
                 tag_id INTEGER NOT NULL REFERENCES tag(id) ON DELETE CASCADE,
                 PRIMARY KEY (channel_id, tag_id)
             ) WITHOUT ROWID, STRICT;
-
-            CREATE TABLE IF NOT EXISTS message (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                channel_id INTEGER NOT NULL REFERENCES channel(id) ON DELETE CASCADE,
-                content TEXT NOT NULL,
-                user_uuid TEXT NOT NULL REFERENCES user(user_uuid),
-                creation_date TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
-                channel_message_id INTEGER NOT NULL,
-                UNIQUE(channel_id, channel_message_id)
-            ) STRICT;
-
-            CREATE INDEX IF NOT EXISTS idx_message_channel_id
-                ON message(channel_id, channel_message_id DESC);
             """;
         cmd.ExecuteNonQuery();
     }
@@ -124,7 +114,20 @@ public static class DatabaseInitializer
         using var cmd = connection.CreateCommand();
         cmd.Transaction = transaction;
 
-        cmd.CommandText = "INSERT INTO channel (name) VALUES ('General');";
+        cmd.CommandText = "INSERT INTO channel (name) VALUES ('General') RETURNING id;";
+        int channelId = Convert.ToInt32(cmd.ExecuteScalar());
+
+        string tableName = $"message_{channelId}";
+
+        cmd.CommandText = $"""
+                           CREATE TABLE IF NOT EXISTS {tableName} (
+                               id INTEGER PRIMARY KEY AUTOINCREMENT,
+                               channel_id INTEGER NOT NULL REFERENCES channel(id) ON DELETE CASCADE,
+                               content TEXT NOT NULL,
+                               user_uuid TEXT NOT NULL REFERENCES user(user_uuid),
+                               creation_date TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+                           ) STRICT;
+                           """;
         cmd.ExecuteNonQuery();
 
         transaction.Commit();

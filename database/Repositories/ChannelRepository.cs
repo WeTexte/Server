@@ -11,21 +11,37 @@ public sealed class ChannelRepository(SqliteConnectionFactory factory)
 {
     private static readonly ContextLogger Log = Logger.For<ChannelRepository>();
 
+    /// <summary>
+    /// Create a new channel with is Message table.
+    /// </summary>
+    /// <summary>
+    /// Creates a new channel along with its dedicated <c>message_{id}</c> table atomically.
+    /// </summary>
     public Channel Create(string name)
     {
         try
         {
             using var conn = factory.CreateOpenConnection();
+            using var transaction = conn.BeginTransaction();
+
             using var cmd = conn.CreateCommand();
+            cmd.Transaction = transaction;
             cmd.CommandText = "INSERT INTO channel (name) VALUES (@name) RETURNING id, name;";
             cmd.Parameters.AddWithValue("@name", name.Trim());
 
-            using var reader = cmd.ExecuteReader();
-            if (!reader.Read())
-                throw new InvalidOperationException("Failed to insert channel.");
+            Channel channel;
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (!reader.Read())
+                    throw new InvalidOperationException("Failed to insert channel.");
 
-            var channel = new Channel(reader.GetInt32(0), reader.GetString(1));
-            Log.Info($"Channel created: '{channel.Name}' (ID: {channel.Id}).");
+                channel = new Channel(reader.GetInt32(0), reader.GetString(1));
+            }
+
+            CreateMessageTable(conn, transaction, channel.Id);
+            transaction.Commit();
+
+            Log.Info($"Channel created: '{channel.Name}' (ID: {channel.Id}) with table 'message_{channel.Id}'.");
             return channel;
         }
         catch (SqliteException ex)
@@ -34,6 +50,9 @@ public sealed class ChannelRepository(SqliteConnectionFactory factory)
             throw;
         }
     }
+
+    private static void CreateMessageTable(SqliteConnection conn, SqliteTransaction transaction, int tableId) =>
+        MessageRepository.CreateMessageTable(conn, tableId, transaction);
 
     public List<Channel> GetAll()
     {
@@ -116,16 +135,29 @@ public sealed class ChannelRepository(SqliteConnectionFactory factory)
         try
         {
             using var conn = factory.CreateOpenConnection();
-            using var cmd = conn.CreateCommand();
-            cmd.CommandText = "DELETE FROM channel WHERE id = @id;";
-            cmd.Parameters.AddWithValue("@id", id);
+            using var transaction = conn.BeginTransaction();
 
-            bool deleted = cmd.ExecuteNonQuery() > 0;
+            using var deleteCmd = conn.CreateCommand();
+            deleteCmd.Transaction = transaction;
+            deleteCmd.CommandText = "DELETE FROM channel WHERE id = @id;";
+            deleteCmd.Parameters.AddWithValue("@id", id);
+
+            bool deleted = deleteCmd.ExecuteNonQuery() > 0;
             if (deleted)
-                Log.Info($"Channel ID {id} deleted.");
-            else
-                Log.Warning($"Channel ID {id} not found for deletion.");
+            {
+                using var dropCmd = conn.CreateCommand();
+                dropCmd.Transaction = transaction;
+                dropCmd.CommandText = $"DROP TABLE IF EXISTS message_{id};";
+                dropCmd.ExecuteNonQuery();
 
+                Log.Info($"Channel ID {id} and table 'message_{id}' deleted.");
+            }
+            else
+            {
+                Log.Warning($"Channel ID {id} not found for deletion.");
+            }
+
+            transaction.Commit();
             return deleted;
         }
         catch (SqliteException ex)

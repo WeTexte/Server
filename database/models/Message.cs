@@ -10,22 +10,19 @@ public sealed class Message
     public string Content { get; private set; }
     public string UserUuid { get; }
     public DateTime CreationDate { get; }
-    public int ChannelMessageId { get; }
 
     public Message(
         int id,
         int channelId,
         string content,
         string userUuid,
-        DateTime creationDate,
-        int channelMessageId)
+        DateTime creationDate)
     {
         Id = id;
         ChannelId = channelId;
         Content = ValidateContent(content);
         UserUuid = userUuid;
         CreationDate = creationDate;
-        ChannelMessageId = channelMessageId;
     }
 
     /// <summary>

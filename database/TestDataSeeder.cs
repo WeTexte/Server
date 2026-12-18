@@ -63,6 +63,13 @@ public static class TestDataSeeder
         var betaFeedbackChannel = db.Channels.Create("beta-feedback");
         db.Channels.AddTag(betaFeedbackChannel.Id, tagDev.Id);
         db.Channels.AddTag(betaFeedbackChannel.Id, tagBetaTester.Id);
+        
+        // dev user
+        var dev = db.Users.UpsertFromJwt(
+            "61121a97-cc3e-4899-968b-17d9704f947c",
+            "dev",
+            "DEV (test user)",
+            "/uploads/avatars/61121a97-cc3e-4899-968b-17d9704f947c.png");
 
         // 3. Create 10 users with standard UUIDs, varied pseudos (including null), and avatar paths
         var alice = db.Users.UpsertFromJwt(
@@ -132,6 +139,13 @@ public static class TestDataSeeder
         db.Users.AddTag(alice.Uuid, tagDev.Id);
         db.Users.AddTag(alice.Uuid, tagOps.Id);
         db.Users.AddTag(alice.Uuid, tagBetaTester.Id);
+        
+        // dev user
+        db.Users.AddTag(dev.Uuid, tagAdmin.Id);
+        db.Users.AddTag(dev.Uuid, tagModerator.Id);
+        db.Users.AddTag(dev.Uuid, tagDev.Id);
+        db.Users.AddTag(dev.Uuid, tagOps.Id);
+        db.Users.AddTag(dev.Uuid, tagBetaTester.Id);
 
         // Partial restricted access users
         db.Users.AddTag(marcus.Uuid, tagModerator.Id); // staff-lounge only
