@@ -1,0 +1,26 @@
+.DS_Store
+.AppleDouble
+.LSOverride
+
+Icon
+._*
+
+.Spotlight-V100
+.Trashes
+
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+data/
+*.db
+*.db-wal
+*.db-shm
+
+bin/
+obj/
+.idea/
+.env
+wetext.log
