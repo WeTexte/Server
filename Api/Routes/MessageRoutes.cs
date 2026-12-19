@@ -48,7 +48,7 @@ public static class MessageRoutes
                     content = m.Content,
                     creation_date = m.CreationDate.ToUniversalTime().ToString("O")
                 });
-            Log.Info($"[history] User '{user.Uuid}' fetched {count} msg(s) from channel {channel.Id} (count={limit}, start={startCursor?.ToString() ?? "latest"}).");
+            Log.Info($"[history] User '{user.UserName}' fetched {count} msg(s) from channel {channel.Id} (count={limit}, start={startCursor?.ToString() ?? "latest"}).");
             return Results.Ok(new { channel_id = channel.Id, messages });
         });
 
@@ -67,7 +67,7 @@ public static class MessageRoutes
 
             var msg = db.Messages.Create(channel.Id, user.Uuid, req.Content);
 
-            Log.Info($"[send] User '{user.Uuid}' sent msg #{msg.Id} in channel {channel.Id}.");
+            Log.Info($"[send] User '{user.UserName}' sent msg #{msg.Id} in channel {channel.Name}.");
             var payload = new
             {
                 id = msg.Id,
@@ -91,7 +91,7 @@ public static class MessageRoutes
             msg.EditContent(req.Content, claims.Uuid);
             db.Messages.Save(msg);
 
-            Log.Info($"[update] User '{claims.Uuid}' edited msg #{msg.Id} in channel {channel_id}.");
+            Log.Info($"[update] User '{claims.UserName}' edited msg #{msg.Id} in channel {channel_id}.");
             var payload = new
             {
                 id = msg.Id,
@@ -114,7 +114,7 @@ public static class MessageRoutes
 
             db.Messages.DeleteById(msg.ChannelId, msg.Id);
 
-            Log.Info($"[delete] User '{claims.Uuid}' deleted msg #{msg.Id} in channel {channel_id}.");
+            Log.Info($"[delete] User '{claims.UserName}' deleted msg #{msg.Id} in channel {channel_id}.");
             var payload = new
             {
                 deleted = true,
