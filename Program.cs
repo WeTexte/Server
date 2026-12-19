@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.Reflection;
+using System.Security.Cryptography;
 using WeText.Api;
 using WeText.Api.Security;
 using WeText.Database;
@@ -57,11 +58,51 @@ public class WeText
                 break;
 
             case "version":
+            case "-v":
+            case "--version":
+                PrintVersion();
                 break;
+            
             case "help":
+            case "-h":
+            case "--help":
             default:
+                PrintHelp();
+                if (mode is not ("help" or "-h" or "--help"))
+                {
+                    Environment.ExitCode = 1;
+                }
                 break;
         }
+    }
+    
+    private static void PrintVersion()
+    {
+        var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0";
+        Console.WriteLine($"WeText Server v{version}");
+    }
+
+    private static void PrintHelp()
+    {
+        Console.WriteLine("""
+                          WeText Server - Self-hosted messaging node
+
+                          Usage:
+                            WeText <command>
+                            dotnet run -- <command>
+
+                          Commands:
+                            serve                  Start the HTTP API server
+                            tui                    Launch the terminal interface (coming soon)
+                            version, -v, --version Show the server version
+                            help, -h, --help       Show this help message
+
+                          Environment variables:
+                            WETEXT_PORT            HTTP listening port (default: 7874)
+                            WETEXT_DATA_DIR        Directory for SQLite data and JWT keys (default: ./data)
+                            WETEXT_SERVER_NAME     Display name of the server (default: "WeText Server")
+                            WETEXT_ENV             Set to "dev" to generate a temporary RSA keypair
+                          """);
     }
 
     private static string LoadPublicKeyPem(string dataDir, bool isDev)
@@ -92,8 +133,4 @@ public class WeText
         Log.Warning($"No public_key.pem found. Generated temporary dev RSA keypair in {dataDir}.");
         return pubPem;
     }
-
-    // TODO:
-    // - eee
-    // - ...
 }
